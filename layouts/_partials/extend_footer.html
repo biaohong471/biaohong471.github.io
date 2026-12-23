@@ -134,3 +134,275 @@
         update();
     })();
 </script>
+
+{{- /* ============================================================
+     星夜留声机：首页与文章页的背景纯音乐播放器
+     浏览器限制：首次访问需一次点击/按键后才能出声，之后会自动续播
+     进度与暂停偏好通过 localStorage 记住，翻页也可接着听
+     ============================================================ */ -}}
+{{- if or .IsHome (eq .Section "posts") }}
+<div id="star-music" class="star-music" aria-label="星夜留声机 · 背景音乐">
+    <button type="button" class="sm-toggle" id="sm-toggle" aria-label="播放背景音乐" title="播放 / 暂停">
+        <span class="sm-disc" aria-hidden="true"></span>
+        <span class="sm-core" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="sm-info" id="sm-info" aria-label="展开曲目列表" aria-expanded="false" title="曲目列表">
+        <span class="sm-kicker">星夜留声机</span>
+        <span class="sm-title" id="sm-title">加载中…</span>
+    </button>
+    <button type="button" class="sm-btn" id="sm-next" aria-label="下一首" title="下一首">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zm3.5 7L18 5v14z"/></svg>
+    </button>
+    <audio id="star-music-audio" preload="metadata"></audio>
+    <div class="sm-playlist" id="sm-playlist" hidden>
+        <div class="sm-playlist-head">星夜留声机 · 曲目</div>
+        <ol id="sm-tracks"></ol>
+        <div class="sm-credit">Music by <a href="https://incompetech.com" target="_blank" rel="noopener noreferrer">Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></div>
+    </div>
+</div>
+<script>
+    (function () {
+        const root = document.getElementById('star-music');
+        if (!root) return;
+        const audio = document.getElementById('star-music-audio');
+        const btnToggle = document.getElementById('sm-toggle');
+        const btnInfo = document.getElementById('sm-info');
+        const btnNext = document.getElementById('sm-next');
+        const titleEl = document.getElementById('sm-title');
+        const panel = document.getElementById('sm-playlist');
+        const listEl = document.getElementById('sm-tracks');
+
+        const TRACKS = [
+            { src: {{ "audio/gymnopedie-no-1.mp3" | relURL }}, title: "Gymnopédie No.1" },
+            { src: {{ "audio/evening-fall-piano.mp3" | relURL }}, title: "Evening Fall (Piano)" },
+            { src: {{ "audio/enchanted-valley.mp3" | relURL }}, title: "Enchanted Valley" },
+            { src: {{ "audio/dreamy-flashback.mp3" | relURL }}, title: "Dreamy Flashback" }
+        ];
+        const STORE_KEY = 'star-music-state-v1';
+        const DEFAULT_VOLUME = 0.38;
+
+        let index = 0;
+        let wantPlay = true;
+        let pendingSeek = 0;
+        let lastSaved = 0;
+        let failStreak = 0;
+        let gestureArmed = false;
+        let gestureHandler = null;
+
+        function readState() {
+            try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+
+        function writeState(extra) {
+            const s = Object.assign({
+                i: index,
+                t: pendingSeek > 0 ? pendingSeek : (audio.currentTime || 0),
+                paused: !wantPlay
+            }, extra || {});
+            try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) { }
+        }
+
+        function renderList() {
+            listEl.innerHTML = '';
+            TRACKS.forEach(function (tr, i) {
+                const li = document.createElement('li');
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'sm-track';
+                b.dataset.index = String(i);
+                const no = document.createElement('span');
+                no.className = 'sm-track-no';
+                no.textContent = String(i + 1).padStart(2, '0');
+                const name = document.createElement('span');
+                name.className = 'sm-track-name';
+                name.textContent = tr.title;
+                b.appendChild(no);
+                b.appendChild(name);
+                b.addEventListener('click', function () { selectTrack(i, true, 0); });
+                li.appendChild(b);
+                listEl.appendChild(li);
+            });
+            updateListActive();
+        }
+
+        function updateListActive() {
+            listEl.querySelectorAll('.sm-track').forEach(function (b, i) {
+                const active = i === index;
+                b.classList.toggle('is-active', active);
+                if (active) b.setAttribute('aria-current', 'true');
+                else b.removeAttribute('aria-current');
+            });
+        }
+
+        function updateMediaSession() {
+            if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+            try {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: TRACKS[index].title,
+                    artist: 'Kevin MacLeod',
+                    album: '星屑童话馆 · 星夜留声机'
+                });
+                navigator.mediaSession.setActionHandler('play', function () { startPlay(); });
+                navigator.mediaSession.setActionHandler('pause', function () { pauseMusic(); });
+                navigator.mediaSession.setActionHandler('nexttrack', function () { selectTrack(index + 1, true, 0); });
+                navigator.mediaSession.setActionHandler('previoustrack', function () { selectTrack(index - 1, true, 0); });
+            } catch (e) { }
+        }
+
+        function setTitle() {
+            titleEl.textContent = TRACKS[index].title;
+            updateListActive();
+            updateMediaSession();
+        }
+
+        function disarmGesture() {
+            if (!gestureArmed || !gestureHandler) return;
+            gestureArmed = false;
+            ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+                document.removeEventListener(ev, gestureHandler, true);
+            });
+            gestureHandler = null;
+        }
+
+        function armGesture() {
+            if (gestureArmed) return;
+            gestureArmed = true;
+            gestureHandler = function (e) {
+                const t = e && e.target;
+                if (t && t.closest && t.closest('#star-music')) return;
+                if (!wantPlay) { disarmGesture(); return; }
+                disarmGesture();
+                startPlay();
+            };
+            ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+                document.addEventListener(ev, gestureHandler, true);
+            });
+        }
+
+        function selectTrack(i, shouldPlay, seek) {
+            index = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length;
+            const tr = TRACKS[index];
+            pendingSeek = seek > 0 ? seek : 0;
+            lastSaved = 0;
+            audio.src = tr.src;
+            setTitle();
+            writeState();
+            if (shouldPlay) startPlay();
+        }
+
+        function startPlay() {
+            wantPlay = true;
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(function () {
+                    if (wantPlay) armGesture();
+                });
+            }
+        }
+
+        function pauseMusic() {
+            wantPlay = false;
+            audio.pause();
+            writeState();
+        }
+
+        function togglePanel(force) {
+            const open = typeof force === 'boolean' ? force : panel.hidden;
+            panel.hidden = !open;
+            btnInfo.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        audio.volume = DEFAULT_VOLUME;
+
+        audio.addEventListener('loadedmetadata', function () {
+            if (pendingSeek > 0) {
+                if (isFinite(audio.duration) && pendingSeek < Math.max(0, audio.duration - 2)) {
+                    try { audio.currentTime = pendingSeek; } catch (e) { }
+                }
+                pendingSeek = 0;
+            }
+        });
+
+        audio.addEventListener('play', function () {
+            root.classList.add('is-playing');
+            btnToggle.setAttribute('aria-label', '暂停背景音乐');
+            disarmGesture();
+            writeState();
+        });
+
+        audio.addEventListener('pause', function () {
+            root.classList.remove('is-playing');
+            btnToggle.setAttribute('aria-label', '播放背景音乐');
+            writeState();
+        });
+
+        audio.addEventListener('timeupdate', function () {
+            if (pendingSeek > 0) return;
+            if (Math.abs(audio.currentTime - lastSaved) >= 3) {
+                lastSaved = audio.currentTime;
+                writeState();
+            }
+        });
+
+        audio.addEventListener('canplay', function () { failStreak = 0; });
+
+        audio.addEventListener('error', function () {
+            if (!audio.getAttribute('src')) return;
+            failStreak++;
+            if (failStreak >= TRACKS.length) {
+                wantPlay = false;
+                root.classList.add('is-error');
+                titleEl.textContent = '音乐暂时无法播放';
+                return;
+            }
+            const nextIndex = (index + 1) % TRACKS.length;
+            if (nextIndex !== index) selectTrack(nextIndex, wantPlay, 0);
+        });
+
+        audio.addEventListener('ended', function () {
+            if (wantPlay) selectTrack(index + 1, true, 0);
+        });
+
+        window.addEventListener('pagehide', function () { writeState(); });
+
+        btnToggle.addEventListener('click', function () {
+            if (audio.paused) {
+                if (!audio.getAttribute('src')) selectTrack(index, true, 0);
+                else startPlay();
+            } else {
+                pauseMusic();
+            }
+        });
+
+        btnNext.addEventListener('click', function () {
+            selectTrack(index + 1, true, 0);
+        });
+
+        btnInfo.addEventListener('click', function (e) {
+            e.stopPropagation();
+            togglePanel();
+        });
+
+        panel.addEventListener('click', function (e) { e.stopPropagation(); });
+
+        document.addEventListener('click', function () { togglePanel(false); });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !panel.hidden) togglePanel(false);
+        });
+
+        function init() {
+            renderList();
+            const st = readState();
+            if (typeof st.i === 'number' && st.i >= 0 && st.i < TRACKS.length) index = st.i;
+            const seek = (typeof st.t === 'number' && st.t > 0) ? st.t : 0;
+            wantPlay = st.paused !== true;
+            selectTrack(index, false, seek);
+            if (wantPlay) startPlay();
+        }
+
+        init();
+    })();
+</script>
+{{- end }}

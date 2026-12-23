@@ -162,7 +162,15 @@ cover:
 
 ---
 
-## 七、常见问题
+## 七、背景纯音乐（星夜留声机）
+
+- 首页和文章页左下角会出现「星夜留声机」播放器，曲目放在 `static/audio/`，播放器代码在 `layouts/_partials/extend_footer.html`，样式在 `assets/css/extended/music.css`。
+- 四首曲目均为 Kevin MacLeod（incompetech.com）的纯音乐，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权使用：Gymnopédie No.1、Evening Fall (Piano)、Enchanted Valley、Dreamy Flashback。页面曲目列表底部已保留署名，若要继续使用请勿删除署名。
+- 浏览器不允许网页未经互动就自动出声：首次访问需点击页面任意处（或直接点唱片按钮）才会开始播放；之后翻页会记住曲目和进度自动续播。点唱片暂停后，下次打开不会自动播放。想换曲目，把 MP3 放进 `static/audio/`，再改 `extend_footer.html` 里的 `TRACKS` 数组即可。
+
+---
+
+## 八、常见问题
 
 - **Actions 构建失败？** 打开 Actions → 点进失败的那次运行看日志。最常见的是 `HUGO_VERSION` 与配置不兼容：工作流和本地 Hugo 都用 0.173.0 即可。
 - **字体好像没生效？** 霞鹜文楷通过 jsDelivr CDN 加载，国内偶有波动；加载失败会自动回退到系统宋体/楷体，不影响阅读。想彻底本地化，可把字体文件下载到 `static/fonts/` 并改写 `extend_head.html` 里的引用。
