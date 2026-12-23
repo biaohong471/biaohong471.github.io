@@ -59,6 +59,32 @@ biaohong471.github.io/
 
 ## 三、写一篇新文章
 
+### 最省事：一键脚本 `new-post.ps1`（本机不用装 Hugo）
+
+```powershell
+cd "C:\Users\PC\Desktop\创作\biaohong471.github.io"
+
+# 1) 新建一篇文章（默认用封面 images/cover-library.jpg）
+.\new-post.ps1 -Title "迷雾森林的邮递员"
+
+# 2) 用记事本 / VS Code 打开 content\posts\ 下新生成的文件，写正文、改 summary
+
+# 3) 写完后发布（自动 git add / commit / push，1~2 分钟后上线）
+.\new-post.ps1 -Publish
+```
+
+常用参数：
+
+- `-Title "标题"` 必填；`-Slug "fog-forest-postman"` 自定义文件名和网址（不填则按日期时间命名）
+- `-Summary "首页预告"`、`-Category "童话故事"`、`-Tags "童话","短篇"`
+- `-Cover "images/cover-mushroom.jpg"` 指定封面（写 `-Cover ""` 则不要封面）、`-Caption "封面小字"`
+- 新建时直接加 `-Publish` 可以一步生成并推送；之后再修改文章，同样用 `.\new-post.ps1 -Publish` 提交
+- 如果 PowerShell 提示「在此系统上禁止运行脚本」，先执行一次：`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+**想换新封面图**：把 1600×900 的 JPG 放进 `static/images/`，然后 `-Cover "images/你的文件名.jpg"` 即可；也可以直接复用现有的 6 张：`cover-library`、`cover-mushroom`、`cover-whale`、`cover-dragon`、`cover-guide`、`cover-bookshelf`。
+
+### 手动方式（装了 Hugo 也可以用官方模板）
+
 1. 在本目录打开 PowerShell，用模板生成文章：
 
    ```powershell
