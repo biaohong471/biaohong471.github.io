@@ -1,0 +1,46 @@
+{{- /* ============================================================
+    giscus 评论区（基于 GitHub Discussions，免费、无广告）
+    启用方法：
+      1. 在 GitHub 给本仓库 Settings → Features 勾选 Discussions
+      2. 到 https://giscus.app 填仓库名，复制生成的 repoId 和 categoryId
+      3. 填进 hugo.toml 的 [params.giscus] 即可，无需改这里
+    未填写 ID 时不会输出任何内容。
+    ============================================================ */ -}}
+{{- with site.Params.giscus }}
+{{- if and .repo .repoId .category .categoryId }}
+<div class="giscus"></div>
+<script src="https://giscus.app/client.js"
+        data-repo="{{ .repo }}"
+        data-repo-id="{{ .repoId }}"
+        data-category="{{ .category }}"
+        data-category-id="{{ .categoryId }}"
+        data-mapping="{{ .mapping | default "pathname" }}"
+        data-strict="0"
+        data-reactions-enabled="{{ .reactionsEnabled | default "1" }}"
+        data-emit-metadata="0"
+        data-input-position="{{ .inputPosition | default "top" }}"
+        data-theme="transparent_dark"
+        data-lang="{{ .lang | default "zh-CN" }}"
+        crossorigin="anonymous"
+        async>
+</script>
+<script>
+    (function () {
+        function syncGiscusTheme() {
+            const frame = document.querySelector('iframe.giscus-frame');
+            if (!frame) return;
+            const dark = document.documentElement.dataset.theme !== 'light';
+            frame.contentWindow.postMessage(
+                { giscus: { setConfig: { theme: dark ? 'transparent_dark' : 'light' } } },
+                'https://giscus.app'
+            );
+        }
+        new MutationObserver(syncGiscusTheme).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme']
+        });
+        window.addEventListener('load', function () { setTimeout(syncGiscusTheme, 1500); });
+    })();
+</script>
+{{- end }}
+{{- end }}

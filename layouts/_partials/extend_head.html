@@ -1,0 +1,8 @@
+{{- /* ============================================================
+    自定义 <head> 内容（覆盖主题同名 partial）
+    1) 霞鹜文楷屏幕阅读版：让中文正文带一点手写童话感
+       CDN 不通时会自动回退到系统宋体 / 楷体，不影响阅读
+    ============================================================ */ -}}
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css"></noscript>

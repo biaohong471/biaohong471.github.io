@@ -1,0 +1,136 @@
+{{- /* ============================================================
+    自定义页脚扩展（覆盖主题同名 partial）
+    1) 星空画布：闪烁的星星 + 偶尔划过的流星
+    2) 文章页顶部阅读进度星轨
+    ============================================================ */ -}}
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<script>
+    (function () {
+        const canvas = document.getElementById('starfield');
+        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ctx = canvas.getContext('2d');
+        let w, h, dpr, stars = [], meteor = null, rafId = 0, running = true;
+
+        function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = canvas.width = Math.floor(window.innerWidth * dpr);
+            h = canvas.height = Math.floor(window.innerHeight * dpr);
+            canvas.style.width = window.innerWidth + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+            const count = Math.min(180, Math.floor((window.innerWidth * window.innerHeight) / 8500));
+            stars = Array.from({ length: count }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: (Math.random() * 1.25 + 0.35) * dpr,
+                base: Math.random() * 0.45 + 0.35,
+                phase: Math.random() * Math.PI * 2,
+                speed: Math.random() * 0.012 + 0.004,
+                hue: Math.random() < 0.28 ? '246, 217, 139' : (Math.random() < 0.55 ? '198, 188, 255' : '255, 255, 255')
+            }));
+        }
+
+        function spawnMeteor() {
+            meteor = {
+                x: Math.random() * w * 0.8 + w * 0.15,
+                y: Math.random() * h * 0.3,
+                len: (Math.random() * 110 + 90) * dpr,
+                speed: (Math.random() * 6 + 7) * dpr,
+                life: 1,
+                angle: Math.PI / 5
+            };
+        }
+
+        function tick() {
+            if (!running) return;
+            ctx.clearRect(0, 0, w, h);
+
+            for (const s of stars) {
+                s.phase += s.speed;
+                const a = Math.max(0.05, Math.min(1, s.base + Math.sin(s.phase) * 0.35));
+                ctx.beginPath();
+                ctx.fillStyle = 'rgba(' + s.hue + ', ' + a.toFixed(3) + ')';
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+                if (s.r > 1.45 * dpr && a > 0.72) {
+                    const L = s.r * 3;
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(' + s.hue + ', ' + (a * 0.45).toFixed(3) + ')';
+                    ctx.lineWidth = dpr * 0.6;
+                    ctx.moveTo(s.x - L, s.y);
+                    ctx.lineTo(s.x + L, s.y);
+                    ctx.moveTo(s.x, s.y - L);
+                    ctx.lineTo(s.x, s.y + L);
+                    ctx.stroke();
+                }
+            }
+
+            if (meteor) {
+                meteor.x -= Math.cos(meteor.angle) * meteor.speed;
+                meteor.y += Math.sin(meteor.angle) * meteor.speed;
+                meteor.life -= 0.012;
+                if (meteor.life <= 0 || meteor.y > h || meteor.x < -meteor.len) {
+                    meteor = null;
+                } else {
+                    const tx = meteor.x + Math.cos(meteor.angle) * meteor.len;
+                    const ty = meteor.y - Math.sin(meteor.angle) * meteor.len;
+                    const g = ctx.createLinearGradient(meteor.x, meteor.y, tx, ty);
+                    g.addColorStop(0, 'rgba(255, 246, 213, ' + meteor.life.toFixed(3) + ')');
+                    g.addColorStop(1, 'rgba(255, 246, 213, 0)');
+                    ctx.strokeStyle = g;
+                    ctx.lineWidth = 1.6 * dpr;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(meteor.x, meteor.y);
+                    ctx.lineTo(tx, ty);
+                    ctx.stroke();
+                }
+            } else if (Math.random() < 0.0035) {
+                spawnMeteor();
+            }
+
+            rafId = requestAnimationFrame(tick);
+        }
+
+        resize();
+        rafId = requestAnimationFrame(tick);
+
+        window.addEventListener('resize', function () {
+            cancelAnimationFrame(rafId);
+            resize();
+            rafId = requestAnimationFrame(tick);
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            running = !document.hidden;
+            cancelAnimationFrame(rafId);
+            if (running) rafId = requestAnimationFrame(tick);
+        });
+    })();
+
+    (function () {
+        const article = document.querySelector('.post-single');
+        if (!article) return;
+        const bar = document.createElement('div');
+        bar.id = 'reading-progress';
+        document.body.appendChild(bar);
+        let ticking = false;
+
+        function update() {
+            const rect = article.getBoundingClientRect();
+            const total = rect.height - window.innerHeight;
+            const scrolled = Math.min(Math.max(-rect.top, 0), Math.max(total, 1));
+            bar.style.width = (total > 0 ? (scrolled / total) * 100 : 0) + '%';
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', function () {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(update);
+            }
+        }, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    })();
+</script>

@@ -1,0 +1,9 @@
+# Hugo 构建产物
+public/
+resources/_gen/
+.hugo_build.lock
+hugo_stats.json
+
+# 系统杂项
+.DS_Store
+Thumbs.db

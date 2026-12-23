@@ -1,0 +1,168 @@
+# ============================================================
+#  星屑童话馆 · biaohong471 的奇幻童话博客
+#  构建：Hugo（≥ 0.158.0）+ PaperMod 主题
+#  部署：GitHub Actions → GitHub Pages
+# ============================================================
+
+baseURL = "https://biaohong471.github.io/"
+title = "星屑童话馆"
+theme = "PaperMod"
+locale = "zh-CN"
+hasCJKLanguage = true
+enableEmoji = true
+enableRobotsTXT = true
+defaultContentLanguage = "zh"
+mainSections = ["posts"]
+
+# 分页：首页每页显示 8 篇文章
+[pagination]
+  pagerSize = 8
+
+# 首页除了 HTML / RSS，再输出一份 JSON 供站内搜索使用
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+# 代码高亮与 Markdown 渲染
+[markup]
+  [markup.highlight]
+    noClasses = false
+    codeFences = true
+    guessSyntax = true
+    lineNos = false
+  [markup.goldmark.renderer]
+    unsafe = true          # 允许在文章里直接写少量 HTML（例如关于页的头像）
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 4
+
+# 分类与标签
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+
+# ------------------------------------------------------------
+# 主题参数
+# ------------------------------------------------------------
+[params]
+  env = "production"
+  description = "biaohong471 的奇幻童话小屋：收藏故事、幻想与一点点魔法。"
+  author = "biaohong471"
+  defaultTheme = "dark"            # 默认夜幻主题，右上角可切换「晨曦」浅色主题
+  disableThemeToggle = false
+  DateFormat = "2006-01-02"
+  ShowReadingTime = true
+  ShowWordCount = true
+  ShowShareButtons = false
+  ShowCodeCopyButtons = true
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowToc = true                   # 文章默认显示目录
+  TocOpen = false
+  ShowRssButtonInSectionTermList = true
+  comments = true                  # 开启评论区（需先在下方 giscus 填入 ID 才会真正显示）
+  ShowFullTextinRSS = true
+  disableSpecial1stPost = true
+
+  [params.assets]
+    favicon = "images/favicon.png"
+    favicon16x16 = "images/favicon-16x16.png"
+    favicon32x32 = "images/favicon-32x32.png"
+    apple_touch_icon = "images/apple-touch-icon.png"
+    theme_color = "#0d1030"
+
+  [params.label]
+    text = "星屑童话馆"
+    icon = "images/logo.png"
+    iconHeight = 34
+
+  [params.homeInfoParams]
+    Title = "✨ 欢迎来到星屑童话馆"
+    Content = """
+在这里，我是 **biaohong471** —— 一个收集星光与故事的人。
+
+把奇幻、童话和所有天马行空的念头，都安放在这片小小的夜空里。提一盏灯，慢慢逛吧。
+"""
+
+  [params.cover]
+    hidden = false
+    hiddenInList = false
+    hiddenInSingle = false
+    linkFullImages = true
+    responsiveImages = false
+
+  [params.footer]
+    hideCopyright = false
+    text = "愿每一颗星，都记得你的名字 ✨"
+
+  # 文章页底部的「编辑本页」链接（推到 GitHub 后可用）
+  [params.editPost]
+    URL = "https://github.com/biaohong471/biaohong471.github.io/edit/main/content"
+    Text = "编辑本页"
+    appendFilePath = true
+
+  # 站内搜索（PaperMod 内置 fastsearch）
+  [params.search]
+    fields = ["title", "content", "tags"]
+    limit = 10
+    fuzzy = true
+
+  # 评论区：giscus（基于 GitHub Discussions，免费无广告）
+  # 启用步骤见 README「开启评论」：到 https://giscus.app 输入仓库名拿到 repoId / categoryId 填进来即可
+  [params.giscus]
+    repo = "biaohong471/biaohong471.github.io"
+    repoId = ""
+    category = "Announcements"
+    categoryId = ""
+    mapping = "pathname"
+    reactionsEnabled = "1"
+    inputPosition = "top"
+    lang = "zh-CN"
+
+  # 首页与关于页的社交图标
+  [[params.socialIcons]]
+    name = "github"
+    title = "GitHub"
+    url = "https://github.com/biaohong471"
+  [[params.socialIcons]]
+    name = "rss"
+    title = "RSS 订阅"
+    url = "/index.xml"
+
+# ------------------------------------------------------------
+# 导航菜单
+# ------------------------------------------------------------
+[[menus.main]]
+  identifier = "posts"
+  name = "文章"
+  url = "/posts/"
+  weight = 10
+
+[[menus.main]]
+  identifier = "categories"
+  name = "分类"
+  url = "/categories/"
+  weight = 20
+
+[[menus.main]]
+  identifier = "tags"
+  name = "标签"
+  url = "/tags/"
+  weight = 30
+
+[[menus.main]]
+  identifier = "archives"
+  name = "归档"
+  url = "/archives/"
+  weight = 40
+
+[[menus.main]]
+  identifier = "about"
+  name = "关于"
+  url = "/about/"
+  weight = 50
+
+[[menus.main]]
+  identifier = "search"
+  name = "搜索"
+  url = "/search/"
+  weight = 60
