@@ -1,6 +1,6 @@
 # 星屑童话馆 · biaohong471 的奇幻童话博客
 
-基于 **Hugo 0.173.0 + PaperMod 主题** 搭建，叠加了一层专门定制的「星屑童话」皮肤（深夜星蓝紫配色、流金标题、星空 Canvas 与流星、阅读星轨、霞鹜文楷字体），通过 GitHub Actions 自动部署到 GitHub Pages。
+基于 **Hugo 0.173.0 + PaperMod 主题** 搭建，叠加了一层专门定制的「星屑童话」皮肤（深夜星蓝紫配色、流金标题、星空 Canvas 与流星、发光水母与飞碟小外星人、阅读星轨、霞鹜文楷字体），通过 GitHub Actions 自动部署到 GitHub Pages。
 
 - 站点地址（部署后）：https://biaohong471.github.io
 - 默认主题：夜幻深色，右上角月亮按钮可切换到「晨曦」浅色
@@ -24,7 +24,7 @@ biaohong471.github.io/
 │  └─ posts/                         # 全部文章（6 篇示例：4 篇童话 + 1 篇设定 + 1 篇书单 + 建站记）
 ├─ layouts/_partials/
 │  ├─ extend_head.html               # 加载霞鹜文楷字体（CDN，失败自动回退系统字体）
-│  ├─ extend_footer.html             # 星空/流星 Canvas + 阅读进度星轨
+│  ├─ extend_footer.html             # 星空 Canvas（星星/流星/发光水母/飞碟小外星人）+ 阅读进度星轨
 │  └─ comments.html                  # giscus 评论区（填了 ID 才显示）
 ├─ static/images/                    # 封面图（1600×900 JPG）、徽章 logo、站点图标
 ├─ themes/PaperMod/                  # 主题源码（已随工程附带，不依赖子模块）
@@ -137,7 +137,7 @@ cover:
 | 关于页内容 | `content/about.md` |
 | 页脚小字 | `hugo.toml` 的 `[params.footer] text` |
 | 配色、圆角、字体、星空以外的样式 | `assets/css/extended/fantasy.css` 顶部变量（`--accent` 流金色、`--title-gradient` 标题渐变、`--card-bg` 卡片底色等） |
-| 星空数量、流星频率 | `layouts/_partials/extend_footer.html` 里的 `count` 与 `Math.random() < 0.0035` |
+| 星空数量、流星频率、水母与飞碟频率 | `layouts/_partials/extend_footer.html` 里的 `count`、`Math.random() < 0.0035`、`nextJellyAt` / `nextUfoAt`（水母同屏上限是 `maxJ`，手机 1 只、中屏 2 只、宽屏 3 只） |
 | 示例文章 | 直接删除 `content/posts/` 里不需要的 `.md` 文件即可（封面图可一并删） |
 | 社交图标 | `hugo.toml` 的 `[[params.socialIcons]]`（可用的 `name`：`github`、`rss`、`email`、`bilibili`、`zhihu`、`x` 等） |
 

@@ -93,7 +93,7 @@ body {
 }
 
 :root[data-theme="light"] #starfield {
-    opacity: 0.22;
+    opacity: 0.46;
 }
 
 .main {
