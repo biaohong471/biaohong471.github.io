@@ -518,7 +518,9 @@
 
 {{- /* ============================================================
      星夜留声机：首页与文章页的背景纯音乐播放器
-     浏览器限制：首次访问需一次点击/按键后才能出声，之后会自动续播
+     音频优先走 jsDelivr 快速 CDN，失败自动回退到本站原文件
+     <head> 中已提前预加载当前曲目；浏览器限制：无交互的新访客若被
+     拦截有声自动播放，首次点击/按键后立即起播
      进度与暂停偏好通过 localStorage 记住，翻页也可接着听
      ============================================================ */ -}}
 {{- if or .IsHome (eq .Section "posts") }}
@@ -534,7 +536,7 @@
     <button type="button" class="sm-btn" id="sm-next" aria-label="下一首" title="下一首">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zm3.5 7L18 5v14z"/></svg>
     </button>
-    <audio id="star-music-audio" preload="metadata"></audio>
+    <audio id="star-music-audio" preload="auto" playsinline></audio>
     <div class="sm-playlist" id="sm-playlist" hidden>
         <div class="sm-playlist-head">星夜留声机 · 曲目</div>
         <ol id="sm-tracks"></ol>
@@ -553,11 +555,13 @@
         const panel = document.getElementById('sm-playlist');
         const listEl = document.getElementById('sm-tracks');
 
+        const CDN_BASE = 'https://gcore.jsdelivr.net/gh/biaohong471/biaohong471.github.io@main/static/audio/';
+        const CDN_VER = '?v=2';
         const TRACKS = [
-            { src: {{ "audio/gymnopedie-no-1.mp3" | relURL }}, title: "Gymnopédie No.1" },
-            { src: {{ "audio/evening-fall-piano.mp3" | relURL }}, title: "Evening Fall (Piano)" },
-            { src: {{ "audio/enchanted-valley.mp3" | relURL }}, title: "Enchanted Valley" },
-            { src: {{ "audio/dreamy-flashback.mp3" | relURL }}, title: "Dreamy Flashback" }
+            { file: 'gymnopedie-no-1.mp3', src: CDN_BASE + 'gymnopedie-no-1.mp3' + CDN_VER, fallback: {{ "audio/gymnopedie-no-1.mp3" | relURL }}, title: "Gymnopédie No.1" },
+            { file: 'evening-fall-piano.mp3', src: CDN_BASE + 'evening-fall-piano.mp3' + CDN_VER, fallback: {{ "audio/evening-fall-piano.mp3" | relURL }}, title: "Evening Fall (Piano)" },
+            { file: 'enchanted-valley.mp3', src: CDN_BASE + 'enchanted-valley.mp3' + CDN_VER, fallback: {{ "audio/enchanted-valley.mp3" | relURL }}, title: "Enchanted Valley" },
+            { file: 'dreamy-flashback.mp3', src: CDN_BASE + 'dreamy-flashback.mp3' + CDN_VER, fallback: {{ "audio/dreamy-flashback.mp3" | relURL }}, title: "Dreamy Flashback" }
         ];
         const STORE_KEY = 'star-music-state-v1';
         const DEFAULT_VOLUME = 0.38;
@@ -567,6 +571,7 @@
         let pendingSeek = 0;
         let lastSaved = 0;
         let failStreak = 0;
+        let usingFallback = false;
         let gestureArmed = false;
         let gestureHandler = null;
 
@@ -666,6 +671,7 @@
             const tr = TRACKS[index];
             pendingSeek = seek > 0 ? seek : 0;
             lastSaved = 0;
+            usingFallback = false;
             audio.src = tr.src;
             setTitle();
             writeState();
@@ -676,8 +682,10 @@
             wantPlay = true;
             const p = audio.play();
             if (p && typeof p.catch === 'function') {
-                p.catch(function () {
-                    if (wantPlay) armGesture();
+                p.catch(function (err) {
+                    if (!wantPlay) return;
+                    if (err && err.name === 'AbortError') return;
+                    armGesture();
                 });
             }
         }
@@ -730,6 +738,14 @@
 
         audio.addEventListener('error', function () {
             if (!audio.getAttribute('src')) return;
+            if (!usingFallback) {
+                usingFallback = true;
+                const t = pendingSeek > 0 ? pendingSeek : (audio.currentTime || 0);
+                pendingSeek = t;
+                audio.src = TRACKS[index].fallback;
+                if (wantPlay) startPlay();
+                return;
+            }
             failStreak++;
             if (failStreak >= TRACKS.length) {
                 wantPlay = false;

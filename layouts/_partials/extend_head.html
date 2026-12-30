@@ -6,3 +6,27 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css"></noscript>
+
+{{- /* 星夜留声机：在 <head> 就按上次播放的曲目预加载 CDN 音频，进页面即可起播 */ -}}
+{{- if or .IsHome (eq .Section "posts") }}
+<link rel="preconnect" href="https://gcore.jsdelivr.net">
+<script>
+(function () {
+    try {
+        var files = [
+            'gymnopedie-no-1.mp3',
+            'evening-fall-piano.mp3',
+            'enchanted-valley.mp3',
+            'dreamy-flashback.mp3'
+        ];
+        var st = JSON.parse(localStorage.getItem('star-music-state-v1') || '{}') || {};
+        var i = (typeof st.i === 'number' && st.i >= 0 && st.i < files.length) ? Math.floor(st.i) : 0;
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'audio';
+        link.href = 'https://gcore.jsdelivr.net/gh/biaohong471/biaohong471.github.io@main/static/audio/' + files[i] + '?v=2';
+        document.head.appendChild(link);
+    } catch (e) { }
+})();
+</script>
+{{- end }}
