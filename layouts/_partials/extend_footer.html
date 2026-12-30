@@ -555,13 +555,12 @@
         const panel = document.getElementById('sm-playlist');
         const listEl = document.getElementById('sm-tracks');
 
-        const CDN_BASE = 'https://gcore.jsdelivr.net/gh/biaohong471/biaohong471.github.io@main/static/audio/';
-        const CDN_VER = '?v=2';
+        const CDN_BASE = 'https://gcore.jsdelivr.net/gh/biaohong471/biaohong471.github.io@63b1cbd5637790048080498cf0371387bc9bbe78/static/audio/';
         const TRACKS = [
-            { file: 'gymnopedie-no-1.mp3', src: CDN_BASE + 'gymnopedie-no-1.mp3' + CDN_VER, fallback: {{ "audio/gymnopedie-no-1.mp3" | relURL }}, title: "Gymnopédie No.1" },
-            { file: 'evening-fall-piano.mp3', src: CDN_BASE + 'evening-fall-piano.mp3' + CDN_VER, fallback: {{ "audio/evening-fall-piano.mp3" | relURL }}, title: "Evening Fall (Piano)" },
-            { file: 'enchanted-valley.mp3', src: CDN_BASE + 'enchanted-valley.mp3' + CDN_VER, fallback: {{ "audio/enchanted-valley.mp3" | relURL }}, title: "Enchanted Valley" },
-            { file: 'dreamy-flashback.mp3', src: CDN_BASE + 'dreamy-flashback.mp3' + CDN_VER, fallback: {{ "audio/dreamy-flashback.mp3" | relURL }}, title: "Dreamy Flashback" }
+            { file: 'gymnopedie-no-1.mp3', src: CDN_BASE + 'gymnopedie-no-1.mp3', fallback: {{ "audio/gymnopedie-no-1.mp3" | relURL }}, title: "Gymnopédie No.1" },
+            { file: 'evening-fall-piano.mp3', src: CDN_BASE + 'evening-fall-piano.mp3', fallback: {{ "audio/evening-fall-piano.mp3" | relURL }}, title: "Evening Fall (Piano)" },
+            { file: 'enchanted-valley.mp3', src: CDN_BASE + 'enchanted-valley.mp3', fallback: {{ "audio/enchanted-valley.mp3" | relURL }}, title: "Enchanted Valley" },
+            { file: 'dreamy-flashback.mp3', src: CDN_BASE + 'dreamy-flashback.mp3', fallback: {{ "audio/dreamy-flashback.mp3" | relURL }}, title: "Dreamy Flashback" }
         ];
         const STORE_KEY = 'star-music-state-v1';
         const DEFAULT_VOLUME = 0.38;
